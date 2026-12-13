@@ -1,0 +1,525 @@
+<!doctype html><html><head><meta charset=utf8><meta name=viewport content="width=device-width,initial-scale=1,viewport-fit=cover"><style>:root{color-scheme:light;box-sizing:border-box;padding-top:env(safe-area-inset-top,0px);padding-bottom:env(safe-area-inset-bottom,0px)}html{scroll-padding-top:env(safe-area-inset-top,0px)}body{margin:0;padding:0;font:14px -apple-system,BlinkMacSystemFont,sans-serif;background:#fff;color:#000}img{max-width:100%}[hidden]:not([hidden=until-found i]){display:none!important}</style></head><body>
+<title>Ruta Brasil 2026</title>
+<meta name="claude:viewport-fit-sides" content="cover">
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Bricolage+Grotesque:opsz,wght@12..96,600;12..96,800&family=Figtree:wght@400;500;600;700&display=swap">
+<style>
+/* Layout: phone-first travel app — sticky day strip on top, one day card below with timeline, route buttons, must-knows, cost. */
+:root{
+  --bg:#eef4f3; --surface:#ffffff; --surface-2:#f5f9f8; --ink:#10282c; --muted:#557074; --line:#d4e2e0;
+  --sea:#0b6b66; --sea-ink:#ffffff; --sun:#f4c62f; --sun-soft:#fff3c4; --coral:#d9573b; --coral-soft:#fde6df;
+  --ok:#2f7d48; --ok-bg:#e3f3e8; --warn:#9a6312; --warn-bg:#fbefd9;
+  --f-display:"Bricolage Grotesque","Figtree",system-ui,sans-serif;
+  --f-body:"Figtree",system-ui,-apple-system,"Segoe UI",Roboto,sans-serif;
+  --shadow:0 1px 2px rgba(16,40,44,.06),0 8px 24px rgba(16,40,44,.07);
+}
+@media (prefers-color-scheme: dark){:root:not([data-theme="light"]){
+  --bg:#0b1618; --surface:#122326; --surface-2:#0f1e21; --ink:#e4efee; --muted:#93abad; --line:#23393c;
+  --sea:#3db3a9; --sea-ink:#06201e; --sun:#e9bb27; --sun-soft:#3a3214; --coral:#f08a6e; --coral-soft:#3a1d16;
+  --ok:#6cc98a; --ok-bg:#16301f; --warn:#e9b25a; --warn-bg:#3a2a12; --shadow:0 1px 2px rgba(0,0,0,.3),0 8px 24px rgba(0,0,0,.25); color-scheme:dark;}}
+:root[data-theme="dark"]{
+  --bg:#0b1618; --surface:#122326; --surface-2:#0f1e21; --ink:#e4efee; --muted:#93abad; --line:#23393c;
+  --sea:#3db3a9; --sea-ink:#06201e; --sun:#e9bb27; --sun-soft:#3a3214; --coral:#f08a6e; --coral-soft:#3a1d16;
+  --ok:#6cc98a; --ok-bg:#16301f; --warn:#e9b25a; --warn-bg:#3a2a12; --shadow:0 1px 2px rgba(0,0,0,.3),0 8px 24px rgba(0,0,0,.25); color-scheme:dark;}
+
+*{box-sizing:border-box}
+body{background:var(--bg);color:var(--ink);font-family:var(--f-body);font-size:15px;line-height:1.45;
+  padding-left:max(16px,env(safe-area-inset-left,0px));padding-right:max(16px,env(safe-area-inset-right,0px));padding-block:16px 48px}
+body::before{content:"";position:fixed;inset:0 0 auto;height:env(safe-area-inset-top,0px);z-index:10;background:var(--bg)}
+.wrap{max-width:720px;margin:0 auto;display:flex;flex-direction:column;gap:14px}
+h1,h2,h3{font-family:var(--f-display);margin:0;text-wrap:balance}
+button{font:inherit;color:inherit;cursor:pointer}
+a{color:inherit}
+:focus-visible{outline:2px solid var(--sea);outline-offset:2px}
+.num{font-variant-numeric:tabular-nums}
+
+.top{display:flex;justify-content:space-between;align-items:flex-end;gap:12px;flex-wrap:wrap}
+.top h1{font-size:clamp(26px,7vw,36px);font-weight:800;letter-spacing:-.02em;line-height:1.05}
+.eyebrow{font-size:12px;letter-spacing:.08em;text-transform:uppercase;color:var(--muted);font-weight:600}
+.count{background:var(--sun-soft);border-radius:999px;padding:6px 12px;font-weight:700;font-size:13px}
+
+/* day strip */
+.strip-wrap{position:sticky;top:env(safe-area-inset-top,0px);z-index:5;background:var(--bg);padding-block:6px;margin-inline:calc(-1 * max(16px,env(safe-area-inset-left,0px)))}
+.strip{display:flex;gap:8px;overflow-x:auto;padding-inline:max(16px,env(safe-area-inset-left,0px));scrollbar-width:none;scroll-snap-type:x proximity}
+.strip::-webkit-scrollbar{display:none}
+.chip{flex:0 0 auto;scroll-snap-align:center;border:1px solid var(--line);background:var(--surface);border-radius:14px;padding:8px 10px;min-width:62px;text-align:center;display:flex;flex-direction:column;gap:1px}
+.chip .d{font-size:11px;color:var(--muted);font-weight:600;text-transform:uppercase;letter-spacing:.05em}
+.chip .n{font-family:var(--f-display);font-weight:800;font-size:20px;line-height:1.1}
+.chip .c{font-size:10.5px;color:var(--muted)}
+.chip[aria-pressed="true"]{background:var(--sea);border-color:var(--sea);color:var(--sea-ink)}
+.chip[aria-pressed="true"] .d,.chip[aria-pressed="true"] .c{color:var(--sea-ink);opacity:.85}
+.chip.today{box-shadow:0 0 0 2px var(--sun) inset}
+
+/* day card */
+.day{background:var(--surface);border:1px solid var(--line);border-radius:20px;box-shadow:var(--shadow);overflow:hidden}
+.day-head{padding:18px 18px 14px;display:flex;flex-direction:column;gap:6px;border-bottom:1px solid var(--line)}
+.day-head .when{font-size:13px;font-weight:700;color:var(--sea);text-transform:uppercase;letter-spacing:.06em}
+.day-head h2{font-size:clamp(22px,6vw,28px);font-weight:800;letter-spacing:-.01em;line-height:1.1}
+.day-head p{margin:0;color:var(--muted)}
+.tag{align-self:flex-start;font-size:12px;font-weight:700;padding:3px 9px;border-radius:999px;background:var(--coral-soft);color:var(--coral)}
+.sec{padding:16px 18px;border-bottom:1px solid var(--line);display:flex;flex-direction:column;gap:10px}
+.sec:last-child{border-bottom:0}
+.sec h3{font-size:15px;font-weight:700;font-family:var(--f-body);text-transform:uppercase;letter-spacing:.06em;color:var(--muted)}
+
+.tl{list-style:none;margin:0;padding:0;display:flex;flex-direction:column}
+.tl li{display:grid;grid-template-columns:58px minmax(0,1fr);gap:12px;position:relative;padding-bottom:12px}
+.tl li:last-child{padding-bottom:0}
+.tl li::before{content:"";position:absolute;left:68px;top:8px;bottom:-4px;width:2px;background:var(--line)}
+.tl li:last-child::before{display:none}
+.tl .t{font-weight:700;font-size:14px;color:var(--sea);text-align:right;padding-top:1px}
+.tl .x{position:relative;padding-left:14px;min-width:0}
+.tl .x::before{content:"";position:absolute;left:-5px;top:6px;width:10px;height:10px;border-radius:50%;background:var(--surface);border:2px solid var(--sea)}
+
+.routes{display:grid;grid-template-columns:repeat(auto-fill,minmax(220px,1fr));gap:8px}
+.route{display:flex;align-items:center;gap:10px;text-decoration:none;border:1px solid var(--line);background:var(--surface-2);border-radius:14px;padding:11px 12px;min-width:0}
+.route:hover{border-color:var(--sea)}
+.route .ic{flex:0 0 34px;height:34px;border-radius:10px;background:var(--sea);color:var(--sea-ink);display:grid;place-items:center}
+.route .ic svg{width:18px;height:18px}
+.route b{display:block;font-size:14px}
+.route small{display:block;color:var(--muted);font-size:12.5px;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
+.route .mode{margin-left:auto;font-size:11.5px;font-weight:700;color:var(--muted);text-transform:uppercase;flex:0 0 auto}
+
+.info{margin:0;display:flex;flex-direction:column;border:1px solid var(--line);border-radius:14px;overflow:hidden}
+.irow{display:grid;grid-template-columns:minmax(110px,38%) minmax(0,1fr);gap:10px;padding:9px 12px}
+.irow:nth-child(odd){background:var(--surface-2)}
+.irow dt{color:var(--muted);font-size:13px;font-weight:600}
+.irow dd{margin:0;font-weight:700;font-size:14px;user-select:all;overflow-wrap:anywhere}
+.key{margin:0;padding-left:20px;display:flex;flex-direction:column;gap:6px}
+.key li::marker{color:var(--coral)}
+.pend{display:flex;gap:8px;align-items:flex-start;background:var(--warn-bg);color:var(--warn);border-radius:12px;padding:10px 12px;font-weight:600;font-size:14px}
+
+.bring{display:flex;flex-wrap:wrap;gap:8px}
+.bring label{display:flex;align-items:center;gap:8px;border:1px solid var(--line);border-radius:999px;padding:7px 12px;background:var(--surface-2);font-size:14px;cursor:pointer}
+.bring input{width:18px;height:18px;accent-color:var(--sea);margin:0}
+.bring label.done{background:var(--ok-bg);border-color:transparent;color:var(--ok)}
+
+.cost{display:flex;justify-content:space-between;align-items:baseline;gap:12px;flex-wrap:wrap}
+.cost strong{font-family:var(--f-display);font-size:24px;font-weight:800}
+.cost span{color:var(--muted);font-size:13.5px}
+.cost .ars{background:var(--sun-soft);padding:2px 8px;border-radius:8px;font-weight:700;color:var(--ink)}
+
+.nav{display:flex;justify-content:space-between;gap:10px}
+.nav button{flex:1;border:1px solid var(--line);background:var(--surface);border-radius:14px;padding:12px;font-weight:700}
+.nav button[disabled]{opacity:.4;cursor:default}
+
+.sos{background:var(--surface);border:1px solid var(--line);border-radius:16px;padding:14px 16px;display:grid;grid-template-columns:repeat(auto-fill,minmax(150px,1fr));gap:10px}
+.sos h3{grid-column:1/-1;font-size:14px;font-family:var(--f-body);text-transform:uppercase;letter-spacing:.06em;color:var(--muted)}
+.sos div{display:flex;flex-direction:column}
+.sos small{color:var(--muted);font-size:12px}
+.sos b{font-size:15px;user-select:all}
+.foot{font-size:12.5px;color:var(--muted)}
+.topr{display:flex;align-items:center;gap:8px}
+.burger{width:42px;height:42px;border-radius:12px;border:1px solid var(--line);background:var(--surface);display:grid;place-items:center}
+.burger svg{width:22px;height:22px}
+.menu{position:relative}
+.menu-list{position:absolute;right:0;top:48px;z-index:20;background:var(--surface);border:1px solid var(--line);border-radius:14px;box-shadow:var(--shadow);min-width:240px;padding:6px;display:flex;flex-direction:column}
+.menu-list button{text-align:left;border:0;background:transparent;padding:11px 12px;border-radius:10px;font-weight:600;font-size:15px}
+.menu-list button:hover,.menu-list button[aria-current="true"]{background:var(--surface-2);color:var(--sea)}
+.cview{display:flex;flex-direction:column;gap:14px}
+.chead{background:var(--surface);border:1px solid var(--line);border-radius:20px;box-shadow:var(--shadow);padding:18px;display:flex;flex-direction:column;gap:8px}
+.chead h2{font-size:clamp(22px,6vw,28px);font-weight:800;line-height:1.1}
+.chead p{margin:0;color:var(--muted)}
+.prog{height:8px;border-radius:99px;background:var(--surface-2);border:1px solid var(--line);overflow:hidden}
+.prog i{display:block;height:100%;background:var(--ok);width:0;transition:width .3s}
+.cmap{background:var(--surface);border:1px solid var(--line);border-radius:20px;padding:10px;overflow:hidden}
+.cmap svg{display:block;width:100%;height:auto}
+.plan{background:var(--surface);border:1px solid var(--line);border-radius:20px;box-shadow:var(--shadow);overflow:hidden}
+.plan-h{padding:14px 18px;border-bottom:1px solid var(--line);display:flex;flex-direction:column;gap:3px}
+.plan-h h3{font-size:18px;font-weight:800}
+.plan-h span{color:var(--sea);font-weight:700;font-size:13px}
+.place{padding:14px 18px;border-bottom:1px solid var(--line);display:flex;flex-direction:column;gap:8px}
+.place:last-child{border-bottom:0}
+.place.done{background:var(--ok-bg)}
+.pn.x{background:var(--coral);color:#fff}
+.pt{display:flex;gap:10px;align-items:flex-start}
+.pn{flex:0 0 28px;height:28px;border-radius:50%;background:var(--sea);color:var(--sea-ink);display:grid;place-items:center;font-weight:800;font-size:13px}
+.place.done .pn{background:var(--ok)}
+.pt b{font-size:16px;display:block}
+.pt small{color:var(--muted);font-size:12.5px}
+.pd{margin:0;font-size:14px}
+.pm{display:grid;grid-template-columns:auto minmax(0,1fr);gap:4px 10px;font-size:13.5px;margin:0}
+.pm dt{color:var(--muted);font-weight:600}
+.pm dd{margin:0}
+.pa{display:flex;gap:8px;flex-wrap:wrap}
+.pa a,.pa label{display:inline-flex;align-items:center;gap:7px;border:1px solid var(--line);border-radius:999px;padding:7px 12px;background:var(--surface-2);font-size:14px;font-weight:600;text-decoration:none;cursor:pointer}
+.pa input{width:18px;height:18px;accent-color:var(--ok);margin:0}
+.place.done .pa label{background:var(--ok);color:#fff;border-color:transparent}
+@media (prefers-reduced-motion:no-preference){.day{animation:in .25s ease}@keyframes in{from{transform:translateY(4px)}to{transform:none}}}
+</style>
+
+<div class="wrap">
+  <header class="top">
+    <div>
+      <div class="eyebrow">Ramiro · Valentín · Bautista</div>
+      <h1>Ruta Brasil 2026</h1>
+    </div>
+    <div class="topr"><span class="count num" id="count"></span>
+      <div class="menu"><button type="button" class="burger" id="burger" aria-label="Menú" aria-expanded="false" aria-controls="menuList"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" aria-hidden="true"><path d="M4 7h16M4 12h16M4 17h16"/></svg></button>
+        <div class="menu-list" id="menuList" hidden>
+          <button type="button" data-view="dias">🗓️ Itinerario día por día</button>
+          <button type="button" data-view="centro">🌅 Tardes en el centro de Floripa</button>
+          <button type="button" data-view="cambo">🎢 Balneário Camboriú (23/12)</button>
+        </div></div></div>
+  </header>
+
+  <section class="cview" id="centro" hidden aria-label="Tardes en el centro de Florianópolis"></section>
+
+  <div class="strip-wrap"><nav class="strip" id="strip" aria-label="Días del viaje"></nav></div>
+
+  <article class="day" id="day" aria-live="polite"></article>
+
+  <div class="nav">
+    <button type="button" id="prev">← Día anterior</button>
+    <button type="button" id="next">Día siguiente →</button>
+  </div>
+
+  <section class="sos" aria-label="Emergencias y contactos">
+    <h3>Emergencias y contactos</h3>
+    <div><small>Bomberos / guardavidas</small><b>193</b></div>
+    <div><small>Ambulancia</small><b>192</b></div>
+    <div><small>Policía</small><b>190</b></div>
+    <div><small>Hotel Cecomtur (WhatsApp)</small><b>+55 48 9868-0548</b></div>
+    <div><small>Hotel Cecomtur (recepción)</small><b>+55 48 3307-7619</b></div>
+    <div><small>Asistencia: Assist Card (VISA Gold)</small><b>Ver certificado</b></div>
+  </section>
+
+  <p class="foot">Montos para los 3, sin contar comidas (calculá unos R$ 150 por día). Real a $310 (Pix con ARQ). Los Uber son aproximados: el precio real lo ves en la app. Los botones de ruta abren Google Maps con el recorrido cargado.</p>
+</div>
+
+<script>
+(function(){
+  const R=310;
+  const P={
+    mdq:"Estación Ferroautomotora Mar del Plata, Av. Pedro Luro 4700", retiro:"Terminal de Ómnibus Retiro, Buenos Aires",const_:"Estación Constitución, Buenos Aires", eze:"Aeropuerto Internacional de Ezeiza",
+    fln:"Aeroporto Internacional de Florianópolis", hotel:"Hotel Cecomtur, Rua Arcipreste Paiva 107, Florianópolis",
+    rita:"Terminal Rodoviário Rita Maria, Av. Paulo Fontes 1101, Centro, Florianópolis - SC", ponte:"Ponte Hercílio Luz, Florianópolis", mercado:"Mercado Público de Florianópolis",
+    rodoBC:"Rodoviária de Balneário Camboriú, Av. Santa Catarina 347, Estados, Balneário Camboriú - SC", uni:"Parque Unipraias Estação Barra Sul, Av. Atlântica 6006, Barra Sul, Balneário Camboriú - SC", ocean:"Oceanic Aquarium, Rua 4000 133, Barra Sul, Balneário Camboriú - SC", desfile:"Av. Atlântica y Rua 4000, Barra Sul, Balneário Camboriú - SC",
+    armacao:"Praia da Armação, Florianópolis", barra:"Barra da Lagoa, Florianópolis", canas:"Praia de Canasvieiras, Florianópolis",
+    mole:"Praia Mole, Florianópolis", joaq:"Praia da Joaquina, Florianópolis", mirante:"Mirante da Lagoa da Conceição, Florianópolis",
+    novo:"Rodoviária Novo Rio, Av. Francisco Bicalho 1, Santo Cristo, Rio de Janeiro - RJ", esuites:"eSuites Hotel Recreio Shopping, Avenida das Américas 19021, Rio de Janeiro",
+    pontal:"Pedra do Pontal, Recreio dos Bandeirantes, Rio de Janeiro", prainha:"Prainha, Av. Estado da Guanabara, Recreio dos Bandeirantes, Rio de Janeiro - RJ", grumari:"Praia de Grumari, Estrada do Grumari, Grumari, Rio de Janeiro - RJ",
+    praiaRec:"Praia do Recreio (Posto 11), Av. Lúcio Costa, Recreio dos Bandeirantes, Rio de Janeiro - RJ"
+  };
+  const C={hotel:"-27.595844,-48.5493759",fln:"-27.6745466,-48.5461562",rita:"-27.5975303,-48.5581724",ponte:"-27.5939708,-48.5659703",mercado:"-27.5973775,-48.5529167",
+    rodoBC:"-26.9945526,-48.6475563",uni:"-27.0053054,-48.6036112",ocean:"-27.0055854,-48.6164154",desfile:"-27.0046405,-48.6164093",armacao:"-27.7442843,-48.5076271",barra:"-27.5740887,-48.4312669",canas:"-27.4322575,-48.4582115",
+    mole:"-27.6031736,-48.4350122",joaq:"-27.6293577,-48.4490173",mirante:"-27.6007367,-48.4813383",novo:"-22.8991915,-43.2090622",esuites:"-23.0216982,-43.4888184",
+    pontal:"-23.0359526,-43.4699195",prainha:"-23.0411689,-43.5057336",grumari:"-23.0472222,-43.5263889",praiaRec:"-23.028926,-43.4670126",eze:"-34.8164701,-58.5372424"};
+  const COORD={};for(const k in C)COORD[P[k]]=C[k];
+  const r=(label,from,to,mode)=>({label,from,to,mode});
+  const DAYS=[
+    {id:"d21",date:"2026-12-21",city:"Mar del Plata",title:"Salida de Mar del Plata",lead:"Tren nocturno a Constitución (ya comprado).",
+     tl:[["23:09","Estar en la estación ferroautomotora (Trenes Argentinos pide 2 h antes)"],["01:09","Sale el tren a Constitución, Primera, asientos 47, 48 y 51 (ya es el martes 22)"]],
+     routes:[r("Casa → estación","Alberti 9362, Mar del Plata",P.mdq,"driving")],
+     key:["Llevar los DNI de los 3, la autorización de viaje de la mamá impresa y las partidas de nacimiento","Cargar el celular y el cargador portátil"],
+     pend:["Cargar saldo en la SUBE para el colectivo 8 del 22"],
+     bring:["DNI de los 3","Autorización de viaje","Partidas de nacimiento","Cargador portátil","Comida para la noche"],
+     cost:{ars:165600,note:"Micro, los 3 (estimado)"}},
+    {id:"d22",date:"2026-12-22",city:"Florianópolis",title:"Vuelo a Florianópolis",lead:"Vuelo GOL G3 9477 y primera tarde en el centro.",
+     tl:[["~07:30","Llegada a Constitución (hora a confirmar). Colectivo 8 ramal Aeropuerto (~2 h, con SUBE). Si el tren se atrasa: Uber o Cabify (~1 h)"],["11:20","En Ezeiza, 3 h antes. Check-in GOL con el código de reserva (está en el mail)"],["14:20","Despega el vuelo G3 9477. Asientos 7B, 7C y 7D: Bautista en 7C al lado tuyo"],["16:20","Llegada a Florianópolis. Uber al hotel (~25 min)"],["17:30","Check-in en el Hotel Cecomtur"],["18:30","🎄 Si no llueve: Mercado Público y las calles del centro decoradas para Navidad (a 5 min del hotel), Praça XV con el pesebre y la higuera"],["20:00","Cena en el Mercado Público y, de vuelta, el puente Hercílio Luz iluminado"]],
+     routes:[r("Constitución → Ezeiza (colectivo 8)",P.const_,P.eze,"transit"),r("Aeropuerto → hotel",P.fln,P.hotel,"driving"),r("Hotel → Mercado Público",P.hotel,P.mercado,"walking"),r("Hotel → puente Hercílio Luz",P.hotel,P.ponte,"walking"),r("Puente → hotel",P.ponte,P.hotel,"walking")],
+     key:["Si llueve hoy, el paseo de Navidad del centro pasa a la primera noche despejada: 26, 27 o 28/12 (el 24 y el 25 el Mercado Público cierra temprano o no abre)","Solo mochila de hasta 10 kg por persona (43 × 32 × 22 cm)","Comprar agua y desayuno liviano en el súper para la semana"],
+     bring:["DNI de los 3","Pases de embarque","Autorización de viaje","Protector solar"],
+     cost:{brl:52,ars:40000,note:"Uber al hotel + comida en Ezeiza"}},
+    {id:"d23",date:"2026-12-23",city:"Balneário Camboriú",title:"Unipraias + Acuario + Desfile de Navidad",lead:"Teleférico y playa de día, el Oceanic Aquarium a la tarde y, a la noche, el último desfile de Navidad del año (gratis). Día largo: vuelta ~23:35.",tag:"Día completo",
+     tl:[["07:15","Salir caminando del hotel a la Rodoviária Rita Maria (~12 min)"],["07:35","Micro Catarinense a Balneário Camboriú (~1 h 30)"],["09:05","Llegada. Uber a la estación Barra Sul (~15 min)"],["09:30","Teleférico: miradores y senderos en la estación Mata Atlântica. Youhooo opcional"],["12:30","Bajar en Laranjeiras: almuerzo y playa"],["15:15","Teleférico de vuelta a Barra Sul (el último sale 16:30)"],["15:45","Caminar por la Av. Atlântica hasta el Oceanic Aquarium (~18 min)"],["16:00","🐧 Oceanic Aquarium: tiburones, pingüinos, nutrias y yacarés (~1 h 30). Se entra hasta las 17:00"],["17:30","Descanso en la playa de Barra Sul"],["18:15","Cena temprana sobre la Avenida Atlântica"],["19:00","Tomar lugar en la Av. Atlântica y Rua 4000 (a 100 m del acuario)"],["19:30","🎄 Desfile de Navidad: carrozas, Papá Noel y artistas. Gratis. Sale de Barra Sul"],["20:45","Uber a la Rodoviária de BC (~15 min, puede haber tránsito)"],["21:45","Micro Catarinense de vuelta (respaldo: 22:20, el último)"],["23:35","Llegada a Rita Maria; Uber al hotel por ser tarde"]],
+     routes:[r("Hotel → Rodoviária Rita Maria",P.hotel,P.rita,"walking"),r("Micro Florianópolis → Camboriú",P.rita,P.rodoBC,"bus"),r("Uber Rodoviária BC → Unipraias",P.rodoBC,P.uni,"driving"),r("Unipraias → Oceanic Aquarium",P.uni,P.ocean,"walking"),r("Uber desfile (Barra Sul) → Rodoviária BC",P.desfile,P.rodoBC,"driving"),r("Micro Camboriú → Florianópolis",P.rodoBC,P.rita,"bus"),r("Rodoviária Rita Maria → hotel",P.rita,P.hotel,"driving")],
+     key:["Desfile de Navidad: miércoles 23/12 a las 19:30, el último del año. Recorre 7 km de la Avenida Atlântica, de Barra Sul a Barra Norte. Gratis","Comprar ya el micro de vuelta de las 21:45 (~R$ 65 c/u): de noche hay pocos y el de 22:20 es el último","Comprar online el teleférico (R$ 80 + R$ 80 + Bautista R$ 40) y el micro de ida y vuelta","Oceanic Aquarium: comprar online el día anterior (R$ 79,90 a 89,90 c/u según la promo; en boletería R$ 99,90). Bautista paga entera. Los 3: ~R$ 270 ($83.700). Cierra a las 18:00 y se entra hasta las 17:00","Bautista paga infantil: llevar su DNI","Comprar la comida de Nochebuena a la vuelta: el 24 cierran temprano"],
+     pend:["Comprar entradas de Unipraias, del Oceanic Aquarium y el micro del 23"],
+     bring:["Entradas impresas o en el celular","Malla y toalla","Agua y fruta","Gorro y protector"],
+     cost:{brl:798,note:"Micro + teleférico + acuario + Uber. Youhooo: +R$ 120"}},
+    {id:"d24",date:"2026-12-24",city:"Florianópolis",title:"Ilha do Campeche",lead:"El \"Caribe catarinense\": barco desde Armação y día en la isla. Nochebuena a la noche.",tag:"Nochebuena",
+     tl:[["07:30","Uber a la Praia da Armação (~40 min)"],["08:30","Barco a la isla (30 min)"],["09:00","Isla: playa turquesa, senderos y snorkel"],["16:00","Barco de vuelta"],["17:00","Uber al hotel"],["20:00","Cena de Nochebuena con lo comprado el 23"]],
+     routes:[r("Hotel → Armação",P.hotel,P.armacao,"driving"),r("Armação → hotel",P.armacao,P.hotel,"driving")],
+     key:["Ticket de la Prefeitura (R$ 15 c/u) + barco (R$ 190 c/u): reservar antes","Si hay mal tiempo se suspende: pasa al lunes 28","En la isla no hay mucho para comprar: llevar comida y agua"],
+     pend:["Reservar Ilha do Campeche para el 24/12"],
+     bring:["Ticket de la isla","Comida y agua","Snorkel si tienen","Protector y gorro"],
+     cost:{brl:680,note:"Barco R$ 570 + Uber R$ 110"}},
+    {id:"d25",date:"2026-12-25",city:"Florianópolis",title:"Barra da Lagoa",lead:"Día tranquilo de Navidad: canal de pescadores y piscinas naturales.",tag:"Navidad",
+     tl:[["09:30","Uber a Barra da Lagoa (~35 min)"],["10:00","Cruzar el puente colgante y sendero corto a las piscinas naturales"],["13:00","Almuerzo en el canal"],["16:30","Uber al hotel"]],
+     routes:[r("Hotel → Barra da Lagoa",P.hotel,P.barra,"driving"),r("Barra da Lagoa → hotel",P.barra,P.hotel,"driving")],
+     key:["Navidad: muchos comercios cerrados y menos colectivos","Las piscinas naturales tienen rocas: ojotas o zapatillas de agua"],
+     bring:["Malla y toalla","Zapatillas de agua","Agua"],
+     cost:{brl:100,note:"Uber ida y vuelta"}},
+    {id:"d26",date:"2026-12-26",city:"Florianópolis",title:"Canasvieiras",lead:"Playa del norte, agua calma y templada. Ideal para Bautista.",
+     tl:[["08:30","Uber a Canasvieiras (~45 min)"],["09:15","Playa todo el día"],["17:00","Uber al hotel"]],
+     routes:[r("Hotel → Canasvieiras",P.hotel,P.canas,"driving"),r("Canasvieiras → hotel",P.canas,P.hotel,"driving")],
+     key:["Sábado: salir temprano para evitar el tránsito","Ponerse cerca de un puesto de guardavidas"],
+     bring:["Malla y toalla","Agua y fruta","Protector"],
+     cost:{brl:125,note:"Uber ida y vuelta"}},
+    {id:"d27",date:"2026-12-27",city:"Florianópolis",title:"Praia Mole",lead:"Playa entre la Lagoa y Barra, y atardecer en el mirador.",
+     tl:[["09:00","Uber a Praia Mole (~30 min)"],["09:30","Playa"],["18:30","Atardecer en el Mirante da Lagoa"],["19:30","Uber al hotel"]],
+     routes:[r("Hotel → Praia Mole",P.hotel,P.mole,"driving"),r("Mole → mirador",P.mole,P.mirante,"driving"),r("Mirador → hotel",P.mirante,P.hotel,"driving")],
+     key:["Tiene olas: mirar la bandera del guardavidas","Domingo: mucha gente al mediodía"],
+     bring:["Malla y toalla","Agua","Abrigo liviano para el atardecer"],
+     cost:{brl:80,note:"Uber ida y vuelta"}},
+    {id:"d28",date:"2026-12-28",city:"Florianópolis",title:"Joaquina y la Lagoa",lead:"Dunas para sandboard y la laguna para nadar tranquilos. Día de reserva para Campeche.",
+     tl:[["09:00","Uber a Joaquina (~25 min)"],["09:30","Dunas y sandboard"],["13:00","Almuerzo y laguna en la Lagoa da Conceição"],["17:00","Uber al hotel. Armar las mochilas"]],
+     routes:[r("Hotel → Joaquina",P.hotel,P.joaq,"driving"),r("Joaquina → hotel",P.joaq,P.hotel,"driving")],
+     key:["Si Campeche se suspendió el 24, hoy va Campeche","Sandboard: confirmar precio del alquiler"],
+     bring:["Malla y toalla","Agua","Ropa que se pueda llenar de arena"],
+     cost:{brl:80,note:"Uber ida y vuelta. Sandboard aparte"}},
+    {id:"d29",date:"2026-12-29",city:"Florianópolis → Río",title:"Bus a Río de Janeiro",lead:"Check-out, almuerzo en el Mercado Público y bus de ~20 h.",
+     tl:[["10:00","Desayuno y armar mochilas"],["12:00","Check-out. Mochilas en el guardaequipaje (gratis)"],["12:15","Almuerzo en el Mercado Público"],["12:30","Bus a Río desde la Rodoviária Rita Maria"]],
+     routes:[r("Hotel → Mercado Público",P.hotel,P.mercado,"walking"),r("Mercado → Rodoviária Rita Maria",P.mercado,P.rita,"walking")],
+     key:["Comprar comida y agua para el viaje","Valentín y vos con el celular cargado"],
+     pend:["Comprar el bus Florianópolis → Río del 29/12"],
+     bring:["Pasajes del bus","DNI de los 3","Comida y agua","Abrigo para el aire del bus"],
+     cost:{brl:1035,note:"Bus, los 3 (estimado)"}},
+    {id:"d30",date:"2026-12-30",city:"Río de Janeiro",title:"Recreio y Pedra do Pontal",lead:"Llegada a Río, playa y atardecer desde la Pedra do Pontal.",
+     tl:[["08:30","Llegada a la Rodoviária Novo Rio. Uber al hotel (~1 h)"],["10:00","Dejar mochilas en el hotel y playa de Recreio"],["14:00","Check-in en el eSuites Recreio"],["16:30","Pedra do Pontal: cruzar con la marea baja y subir (520 m de sendero)"],["18:30","Atardecer arriba y bajar antes de que oscurezca"]],
+     routes:[r("Rodoviária Novo Rio → hotel",P.novo,P.esuites,"driving"),r("Hotel → Pedra do Pontal",P.esuites,P.pontal,"driving"),r("Pedra do Pontal → hotel",P.pontal,P.esuites,"driving")],
+     key:["Mirar la tabla de mareas del 30/12 (\"tábua de marés Recreio\")","Zapatillas para la subida: tiene tramos de roca"],
+     bring:["Zapatillas","Agua","Malla"],
+     cost:{brl:130,note:"Uber Rodoviária + Pedra do Pontal"}},
+    {id:"d31",date:"2026-12-31",city:"Río de Janeiro",title:"Prainha, Grumari y Año Nuevo",lead:"Playas salvajes a la mañana y fuegos en Recreio a la noche.",tag:"Año Nuevo",
+     tl:[["07:30","Uber a Prainha (~15 min)"],["08:00","Opcional: sendero a la Pedra do Telégrafo (1 a 1 h 30 de ida)"],["10:00","Prainha y Grumari"],["12:30","Vuelta al hotel y descanso"],["21:00","Cena de Año Nuevo"],["23:00","Playa de Recreio (Posto 11), de blanco: ~35 min a pie desde el hotel o Uber corto"],["00:00","Fuegos artificiales 🎆"]],
+     routes:[r("Hotel → Prainha",P.esuites,P.prainha,"driving"),r("Prainha → Grumari",P.prainha,P.grumari,"driving"),r("Grumari → hotel",P.grumari,P.esuites,"driving"),r("Hotel → playa de Recreio",P.esuites,P.praiaRec,"walking")],
+     key:["No ir a Copacabana: 1 h de ida y no hay forma de volver","Solo celular y la plata justa a la playa a la noche","Confirmar los fuegos de Recreio y Barra 2026/27"],
+     bring:["Ropa blanca","Malla","Agua"],
+     cost:{brl:340,note:"Uber R$ 90 + cena de Año Nuevo R$ 250"}},
+    {id:"d01",date:"2027-01-01",city:"Río → Florianópolis",title:"Bus de vuelta a Florianópolis",lead:"Mañana tranquila y bus Itapemirim de las 17:15 (ya comprado).",
+     tl:[["09:00","Playa de Recreio"],["12:00","Check-out. Mochilas en el hotel"],["15:30","Uber a la Rodoviária Novo Rio (~1 h, tarifa alta por Año Nuevo)"],["17:15","Bus Itapemirim (Suzano), asientos 22, 23 y 24. Estar 16:45 en la plataforma"]],
+     routes:[r("Hotel → Rodoviária Novo Rio",P.esuites,P.novo,"driving")],
+     key:["Salir 15:30 sin falta: el 1/1 hay mucho tránsito","Comprar comida para el viaje"],
+     pend:["Hacer el check-in online de JetSMART y volver a emitir las tarjetas de embarque (cambió el horario)"],
+     bring:["Pasajes del bus","DNI de los 3","Comida y agua","Abrigo"],
+     cost:{brl:120,note:"Uber a la Rodoviária. Bus: 199,14 € (Omio)"}},
+    {id:"d02",date:"2027-01-02",city:"Florianópolis → Mar del Plata",title:"Vuelta a casa",lead:"Llegada a Floripa, vuelo JetSMART y micro a Mar del Plata.",
+     tl:[["13:05","Llegada del bus Itapemirim a la Rodoviária Rita Maria. Uber directo al aeropuerto (~25 min)"],["13:35","Tarde libre en Floripa (vuelo a la noche)"],["18:55","Aeropuerto. Check-in JetSMART con el código de reserva (está en el mail)"],["21:55","Despega el vuelo JetSMART JA 3837 (cambio de JetSMART del 6/12)"],["00:12","Llegada a Ezeiza (ya es domingo 3/1)"],["~01:30","Micro a Mar del Plata: se compra en el momento"]],
+     routes:[r("Rodoviária Rita Maria → aeropuerto",P.rita,P.fln,"driving"),r("Ezeiza → Mar del Plata",P.eze,P.mdq,"driving")],
+     key:["Si el bus viene atrasado, ir directo al aeropuerto","Asientos ya pagos y Priority Boarding: embarcan primero"],
+     pend:[],
+     bring:["DNI de los 3","Pases de embarque","Autorización de viaje"],
+     cost:{brl:52,ars:180600,note:"Uber + micro y remis en Ezeiza"}}
+  ];
+
+  const HOTEL_FLN=[["Hotel","Rede Andrade Cecomtur"],["Dirección","Rua Arcipreste Paiva 107, Centro, Florianópolis"],["WhatsApp del hotel","+55 48 9868-0548"],["Desayuno","Buffet, de 7:00 a 10:00"],["Habitación","Cama matrimonial + individual"]];
+  const HOTEL_RIO=[["Hotel","eSuites Hotel Recreio Shopping"],["Dirección","Av. das Américas 19021, Recreio dos Bandeirantes"],["Reserva","Booking, 2 noches (30 y 31/12), pagadas"],["Check-in / check-out","Desde 14:00 / hasta 12:00"],["Desayuno","Incluido"]];
+  const INFO={
+    d21:[["Tren","Trenes Argentinos · Mar del Plata → Constitución · tren 302, coche 501"],["Salida","Martes 22/12 a la 01:09 (la noche del lunes 21) · estar 23:09"],["Asientos","48 Ramiro · 47 Valentín · 51 Bautista (Lionel B.)"],["Pagado","$40.500 + $40.500 + $20.250 (menor) = $101.250"],["Documentos","DNI de los 3 · autorización de viaje · partidas de nacimiento"]],
+    d22:[["Vuelo","GOL G3 9477 · tarifa Basic"],["Horario","Ezeiza 14:20 → Florianópolis 16:20"],["Código de reserva GOL","En el mail de GOL / Despegar"],["Asientos","7B Ramiro · 7C Valentín · 7D Bautista"],["Tickets","Ramiro 1273534841805 · Valentín 1273534841806 · Bautista 1273534841809"],["En el aeropuerto","11:20 (3 h antes)"],["Equipaje","Solo mochila de 10 kg (43 × 32 × 22 cm)"],["Check-in del hotel","De 14:00 a 22:00"]].concat(HOTEL_FLN,[["Pago del hotel","Booking cobra R$ 2.578,06 el 19/12 con la Mastercard (cierra el 17/12 → se paga en febrero)"]]),
+    d23:[["Teleférico","Adultos (11 a 59) R$ 80 · Bautista R$ 40 · Youhooo R$ 40"],["Micro","Catarinense desde la Rodoviária Rita Maria (Av. Paulo Fontes 1101) · ~R$ 48 c/u por tramo"],["Estación","Barra Sul (subida) · Laranjeiras (playa)"],["Acuario","Oceanic Aquarium · Rua 4000, 133, Barra Sul · lun a vie 9–18 h (entrada hasta 17:00) · ~R$ 270 los 3 online ($83.700)"],["Desfile","19:30 · Avenida Atlântica, Barra Sul → Barra Norte · gratis"],["Vuelta","Micro 21:45 (respaldo 22:20) · ~R$ 65 c/u = R$ 195 los 3 ($60.450)"]],
+    d24:[["Isla","Ilha do Campeche · abierta de 9:00 a 17:00"],["Ticket de la Prefeitura","R$ 15 por persona · cupo de 800 por día"],["Barco","Desde Praia da Armação · R$ 190 c/u · seña R$ 50 c/u"],["Si se suspende","Pasa al lunes 28/12"]],
+    d25:HOTEL_FLN.slice(0,3),
+    d26:HOTEL_FLN.slice(0,3),
+    d27:HOTEL_FLN.slice(0,3),
+    d28:HOTEL_FLN.slice(0,3).concat([["Mañana","Check-out a las 12:00: armar mochilas hoy"]]),
+    d29:[["Check-out","Hasta las 12:00 · guardaequipaje gratis"],["Rodoviária","Rita Maria, Av. Paulo Fontes 1101"],["Bus","Florianópolis → Río · ~20 h · Penha o Itapemirim"],["Llegada","Rodoviária Novo Rio, 30/12 a la mañana"]],
+    d30:HOTEL_RIO.concat([["Pedra do Pontal","Av. Lúcio Costa, cerca del Posto 12 · cruzar con marea baja"]]),
+    d31:HOTEL_RIO.slice(0,3).concat([["Emergencias","Bomberos 193 · Ambulancia 192 · Policía 190"]]),
+    d01:[["Bus","Itapemirim / Transportadora Turística Suzano · semi-leito · línea Porto Alegre–Rio · horario extra"],["Horario","Sale 1/1 17:15 de la Rodoviária Novo Rio → llega 2/1 13:05 a Florianópolis (Rita Maria)"],["Asientos","22 (Bautista), 23 (Ramiro) y 24 (Valentín)"],["Pasajes","BP-e 1049644, 1049645 y 1049646 · Serie 53 · plataforma: se ve en la rodoviária"],["Pagado","R$ 342,42 c/u = R$ 1.027,26 los 3"],["Check-out del hotel","Hasta las 12:00"]],
+    d02:[["Vuelo","JetSMART JA 3837"],["Horario","Florianópolis 21:55 → Ezeiza 00:12 del 3/1 (cambio de JetSMART del 6/12; antes JA 3835 17:07)"],["Código de reserva JetSMART","En el mail de JetSMART"],["En el aeropuerto","18:55 (3 h antes)"],["Asientos","10F Ramiro · 10E Valentín · 9F Bautista (pagos + Priority Boarding) · cambiar: Bautista al 10E y Valentín al 9F"],["Equipaje","Solo mochila"],["Micro a Mar del Plata","Se compra en el momento, al llegar a Ezeiza"]]
+  };
+  DAYS.forEach(d=>{d.info=INFO[d.id]||[];});
+
+  const MODE={driving:"Auto",walking:"A pie",transit:"Bus",bus:"Micro"};
+  const ICON={bus:'<svg viewBox="0 0 24 24" fill="currentColor" aria-hidden="true"><path d="M6 3h12a2 2 0 0 1 2 2v11a2 2 0 0 1-1 1.7V19a1 1 0 0 1-1 1h-1a1 1 0 0 1-1-1v-1H9v1a1 1 0 0 1-1 1H7a1 1 0 0 1-1-1v-1.3A2 2 0 0 1 4 16V5a2 2 0 0 1 2-2zm0 3v5h12V6H6zm1.5 9a1 1 0 1 0 0-2 1 1 0 0 0 0 2zm9 0a1 1 0 1 0 0-2 1 1 0 0 0 0 2z"/></svg>',driving:'<svg viewBox="0 0 24 24" fill="currentColor" aria-hidden="true"><path d="M5 11l1.5-4.5A2 2 0 0 1 8.4 5h7.2a2 2 0 0 1 1.9 1.5L19 11v6a1 1 0 0 1-1 1h-1a1 1 0 0 1-1-1v-1H8v1a1 1 0 0 1-1 1H6a1 1 0 0 1-1-1v-6zm2.2-1h9.6l-1-3H8.2l-1 3zM7.5 14a1 1 0 1 0 0-2 1 1 0 0 0 0 2zm9 0a1 1 0 1 0 0-2 1 1 0 0 0 0 2z"/></svg>',
+    walking:'<svg viewBox="0 0 24 24" fill="currentColor" aria-hidden="true"><path d="M13.5 5.5a2 2 0 1 0 0-4 2 2 0 0 0 0 4zM9.8 8.9L7 23h2.1l1.8-8 2.1 2v6h2v-7.5l-2.1-2 .6-3A7.3 7.3 0 0 0 19 13v-2a5.3 5.3 0 0 1-4.6-2.6l-1-1.6a2 2 0 0 0-1.7-1c-.3 0-.5.1-.8.1L6 8.3V13h2V9.6l1.8-.7"/></svg>'};
+  const ars=new Intl.NumberFormat('es-AR',{maximumFractionDigits:0});
+  const $=id=>document.getElementById(id);
+  const el=(t,c,x)=>{const e=document.createElement(t);if(c)e.className=c;if(x!=null)e.textContent=x;return e;};
+  const maps=(o,d,m)=>'https://www.google.com/maps/dir/?api=1&origin='+encodeURIComponent(COORD[o]||o)+'&destination='+encodeURIComponent(COORD[d]||d)+'&travelmode='+m;
+  const NICK={};for(const k in P)NICK[P[k]]=P[k].split(',')[0];
+  const uberLink=(o,d)=>{const q=['action=setPickup'];const po=COORD[o],pd=COORD[d];
+    if(po){const [a,b]=po.split(',');q.push('pickup[latitude]='+a,'pickup[longitude]='+b,'pickup[nickname]='+encodeURIComponent(NICK[o]||o));}else q.push('pickup=my_location');
+    if(pd){const [a,b]=pd.split(',');q.push('dropoff[latitude]='+a,'dropoff[longitude]='+b,'dropoff[nickname]='+encodeURIComponent(NICK[d]||d));}else q.push('dropoff[formatted_address]='+encodeURIComponent(d));
+    return 'https://m.uber.com/ul/?'+q.join('&');};
+  const UBER_EXTRA=['Constitución → Ezeiza (colectivo 8)','Hotel → playa de Recreio'];
+  const wantsUber=ro=>(ro.mode==='driving'&&!/Mar del Plata$/.test(ro.label))||UBER_EXTRA.includes(ro.label);
+  const DOW=['Dom','Lun','Mar','Mié','Jue','Vie','Sáb'];
+  const MONTH=['ene','feb','mar','abr','may','jun','jul','ago','sep','oct','nov','dic'];
+  const parse=s=>{const [y,m,d]=s.split('-').map(Number);return new Date(y,m-1,d);};
+  const store={get(k){try{return localStorage.getItem(k);}catch(e){return null;}},set(k,v){try{localStorage.setItem(k,v);}catch(e){}}};
+
+  const today=new Date();today.setHours(0,0,0,0);
+  const todayIdx=DAYS.findIndex(d=>parse(d.date).getTime()===today.getTime());
+  const start=parse(DAYS[0].date);
+  const diff=Math.round((start-today)/86400000);
+  $('count').textContent=diff>1?('Faltan '+diff+' días'):diff===1?'¡Sale mañana!':todayIdx>=0?'¡Estamos de viaje!':'Viaje terminado';
+
+  let cur=0;
+  const fromHash=()=>{const h=location.hash.slice(1);const i=DAYS.findIndex(d=>d.id===h);return i;};
+  { const h=fromHash(); cur=h>=0?h:(todayIdx>=0?todayIdx:0); }
+
+  const strip=$('strip');
+  DAYS.forEach((d,i)=>{
+    const dt=parse(d.date);const b=el('button','chip'+(i===todayIdx?' today':''));b.type='button';
+    b.append(el('span','d',DOW[dt.getDay()]),el('span','n num',String(dt.getDate())),el('span','c',d.city.split(' → ')[0].replace('Balneário Camboriú','Camboriú').replace('Río de Janeiro','Río').replace('Florianópolis','Floripa').replace('Mar del Plata','MdP')));
+    b.setAttribute('aria-label',d.title+', '+dt.getDate()+' de '+MONTH[dt.getMonth()]);
+    b.addEventListener('click',()=>go(i));strip.append(b);
+  });
+
+  function render(){
+    const d=DAYS[cur];const dt=parse(d.date);
+    [...strip.children].forEach((c,i)=>c.setAttribute('aria-pressed',i===cur));
+    strip.children[cur].scrollIntoView({block:'nearest',inline:'center',behavior:'smooth'});
+    const card=$('day');card.replaceChildren();
+    const head=el('header','day-head');
+    head.append(el('span','when',DOW[dt.getDay()]+' '+dt.getDate()+' de '+MONTH[dt.getMonth()]+' · '+d.city));
+    head.append(el('h2',null,d.title));head.append(el('p',null,d.lead));
+    if(d.tag)head.append(el('span','tag',d.tag));
+    card.append(head);
+
+    if(d.pend&&d.pend.length){const s=el('section','sec');for(const p of d.pend){const x=el('div','pend');x.append(el('span',null,'⚠'),el('span',null,'Pendiente: '+p));s.append(x);}card.append(s);}
+
+    if(d.info.length){const s0=el('section','sec');s0.append(el('h3',null,'Datos clave'));const dl=el('dl','info');
+      for(const [k,v] of d.info){const row=el('div','irow');row.append(el('dt',null,k));const dd=el('dd','num',v);row.append(dd);dl.append(row);}
+      s0.append(dl);card.append(s0);}
+
+    const s1=el('section','sec');s1.append(el('h3',null,'Horario'));
+    const ul=el('ol','tl');for(const [t,x] of d.tl){const li=el('li');li.append(el('span','t num',t),el('span','x',x));ul.append(li);}s1.append(ul);card.append(s1);
+
+    const s2=el('section','sec');s2.append(el('h3',null,'Rutas en Google Maps'));
+    const rb=el('div','routes');
+    for(const ro of d.routes){const a=el('a','route');a.href=maps(ro.from,ro.to,ro.mode==='bus'?'driving':ro.mode);a.target='_blank';a.rel='noopener';
+      const ic=el('span','ic');ic.innerHTML=ICON[ro.mode]||(ro.mode==="transit"?ICON.bus:ICON.driving);const t=el('span');t.style.minWidth='0';t.append(el('b',null,ro.label),el('small',null,ro.to.split(',')[0]));
+      a.append(ic,t,el('span','mode',MODE[ro.mode]||''));rb.append(a);}
+    s2.append(rb);card.append(s2);
+    const ub=d.routes.filter(wantsUber);
+    if(ub.length){const s2b=el('section','sec');s2b.append(el('h3',null,'Pedir Uber'));const rb2=el('div','routes');
+      const copy=(txt,btn)=>{const ok=()=>{const o=btn.textContent;btn.textContent='✓ Copiado';setTimeout(()=>btn.textContent=o,1500);};
+        try{navigator.clipboard.writeText(txt).then(ok,()=>{});}catch(e){}};
+      const line=(lab,txt)=>{const r=el('div');r.style.cssText='display:flex;gap:8px;align-items:flex-start;margin-top:6px';
+        const s=el('span');s.style.cssText='flex:1;min-width:0;font-size:13px;line-height:1.35;user-select:all;-webkit-user-select:all';const b=el('b',null,lab+' ');s.append(b,document.createTextNode(txt));
+        const btn=el('button',null,'Copiar');btn.type='button';btn.style.cssText='flex:0 0 auto;font:inherit;font-size:12px;padding:4px 9px;border-radius:8px;border:1px solid currentColor;background:transparent;color:inherit;cursor:pointer';
+        btn.addEventListener('click',()=>copy(txt,btn));r.append(s,btn);return r;};
+      for(const ro of ub){const box=el('div','route');box.style.cssText='display:block;cursor:default';
+        const top=el('div');top.style.cssText='display:flex;gap:10px;align-items:center';const ic=el('span','ic');ic.innerHTML=ICON.driving;
+        top.append(ic,el('b',null,ro.label.replace(/^Uber /,'')),el('span','mode','Uber'));
+        box.append(top,line('Desde:',ro.from),line('Hasta:',ro.to));rb2.append(box);}
+      s2b.append(rb2);card.append(s2b);}
+
+    const s3=el('section','sec');s3.append(el('h3',null,'Lo importante'));const k=el('ul','key');for(const x of d.key)k.append(el('li',null,x));s3.append(k);card.append(s3);
+
+    const s4=el('section','sec');s4.append(el('h3',null,'Llevar'));const br=el('div','bring');
+    d.bring.forEach((x,i)=>{const id='b-'+d.id+'-'+i;const lab=el('label');lab.htmlFor=id;const cb=el('input');cb.type='checkbox';cb.id=id;cb.checked=store.get(id)==='1';if(cb.checked)lab.classList.add('done');
+      cb.addEventListener('change',()=>{store.set(id,cb.checked?'1':'0');lab.classList.toggle('done',cb.checked);});lab.append(cb,el('span',null,x));br.append(lab);});
+    s4.append(br);card.append(s4);
+
+    const s5=el('section','sec');s5.append(el('h3',null,'Costo del día (los 3)'));const c=el('div','cost');
+    const brl=d.cost.brl||0, extra=d.cost.ars||0; const total=brl*R+extra;
+    c.append(el('strong','num',brl?('R$ '+ars.format(brl)):('$ '+ars.format(extra))));
+    const side=el('span');if(brl){side.append(el('span','ars num','≈ $ '+ars.format(total)));side.append(' ');}side.append(d.cost.note);c.append(side);
+    s5.append(c);card.append(s5);
+
+    $('prev').disabled=cur===0;$('next').disabled=cur===DAYS.length-1;
+  }
+  function go(i){cur=Math.max(0,Math.min(DAYS.length-1,i));try{history.replaceState(null,'','#'+DAYS[cur].id);}catch(e){location.hash=DAYS[cur].id;}render();window.scrollTo({top:0,behavior:'smooth'});}
+  $('prev').addEventListener('click',()=>go(cur-1));$('next').addEventListener('click',()=>go(cur+1));
+  window.addEventListener('hashchange',()=>{const i=fromHash();if(i>=0&&i!==cur){cur=i;render();}});
+  render();
+})();
+</script>
+<script>
+(function(){
+  const $=id=>document.getElementById(id);
+  const el=(t,c,x)=>{const e=document.createElement(t);if(c)e.className=c;if(x!=null)e.textContent=x;return e;};
+  const store={get(k){try{return localStorage.getItem(k);}catch(e){return null;}},set(k,v){try{localStorage.setItem(k,v);}catch(e){}}};
+  const HOTEL=[-27.595844,-48.5493759];
+  const GUIDES={
+  centro:{hash:'centro',title:'Tardes en el centro de Floripa',intro:'Todo a pie desde el hotel (menos de 20 cuadras). Para después de la playa: tardecita, atardecer y cena.',
+    ref:HOTEL,refLabel:'H',from:HOTEL,scaleKm:0.5,keyPre:'visto-',
+    legend:'H = hotel · los números son los lugares de la lista · ✓ = visitado',distLabel:'Desde el hotel',
+    foot:'Horarios de Google Maps: pueden cambiar en Navidad y Año Nuevo. Lo marcado como visitado queda guardado solo en este celular.',
+    plans:[
+      {t:'Plan 1 · Atardecer en el puente',when:'Ideal: sábado 26 o domingo 27/12 (el Mercado cierra temprano esos días)',ids:['luz','mirante','ponte']},
+      {t:'Plan 2 · Centro histórico y cena',when:'Ideal: martes 22/12, la noche que llegan (si no llueve)',ids:['xv','figueira','sesc','mercado','alfandega']},
+      {t:'Plan 3 · Noche en Rua Victor Meirelles',when:'Ideal: lunes 28/12',ids:['kibe']},
+      {t:'Extras',when:'Para cualquier tarde libre',ids:['trapiche','getulio']}],
+    PL:{
+    luz:{n:'Parque da Luz',k:'Parque y mirador',ll:[-27.5924206,-48.5606079],dist:'~1,4 km · 18 min a pie (14 cuadras)',h:'Abierto siempre · atardecer cerca de las 20:00 (llegar 19:15)',d:'El mejor lugar para ver la puesta de sol con el puente Hercílio Luz adelante. Tiene juegos para chicos, baños y bicisenda.'},
+    mirante:{n:'Mirador Praça Hercílio Luz',k:'Mirador',ll:[-27.5935612,-48.5616188],dist:'~1,5 km · 19 min a pie',h:'Abierto siempre',d:'Mirador en la cabecera del puente, con vista al continente. Se encadena con el Parque da Luz.'},
+    ponte:{n:'Ponte Hercílio Luz',k:'Puente histórico',ll:[-27.5938117,-48.5651101],dist:'~1,9 km · 24 min a pie hasta la cabecera',h:'Se cruza a pie · de noche queda iluminado',d:'El símbolo de Floripa. Cruzarlo caminando al atardecer y volver cuando se prenden las luces.'},
+    xv:{n:'Praça XV de Novembro',k:'Plaza central',ll:[-27.5974667,-48.549756],dist:'~250 m · 3 min a pie',h:'Abierta siempre',d:'El corazón del centro, con árboles enormes y bancos. En Navidad tiene el pesebre, patrimonio de la ciudad.'},
+    figueira:{n:'Figueira Centenária',k:'Árbol histórico',ll:[-27.5977544,-48.5500183],dist:'~280 m · 4 min a pie',h:'Abierta siempre',d:'La higuera gigante de más de 100 años, en el medio de la Praça XV. Foto obligada.'},
+    sesc:{n:'Sesc Museu de Florianópolis',k:'Museo interactivo',ll:[-27.5980687,-48.5496644],dist:'~300 m · 4 min a pie',h:'Lun, mié a vie 9–19 h · sáb y dom 10–16 h · martes y 25/12 cerrado',d:'Historia de la isla con pantallas interactivas. Se recorre en una hora; bueno para Bautista.'},
+    mercado:{n:'Mercado Público',k:'Mercado, bares y restaurantes',ll:[-27.5973775,-48.5529167],dist:'~500 m · 7 min a pie',h:'Lun a vie 7–22 h · sáb y dom 7–17 h',d:'Mercado de 1899 con pescaderías, bares y restaurantes de mariscos (Box 32: ostras y pastel de camarão). Para cenar, ir de lunes a viernes.'},
+    alfandega:{n:'Praça da Alfândega',k:'Plaza histórica',ll:[-27.5976037,-48.55196],dist:'~450 m · 6 min a pie',h:'Abierta siempre',d:'Al lado del Mercado: fuentes, esculturas y a veces ferias de artesanía.'},
+    kibe:{n:'Kibelândia (Rua Victor Meirelles)',k:'Bar familiar · la calle de bares',ll:[-27.5983874,-48.5488685],dist:'~400 m · 5 min a pie',h:'Lun a jue 16–23 h · vie 11:30–23 h · sáb 11–22 h · domingo cerrado',d:'El más tranquilo para ir con Bautista: kibe frito, bolinho de siri y hamburguesas. El resto de la calle son bares para adultos y de noche tarde.'},
+    trapiche:{n:'Trapiche da Beira-Mar Norte',k:'Muelle y costanera',ll:[-27.5872139,-48.5567749],dist:'~1,5 km · 19 min a pie',h:'Abierto siempre · feria de arte y comida los fines de semana',d:'Muelle sobre la bahía para caminar de noche, con vista a la ciudad iluminada y juegos para chicos.'},
+    getulio:{n:'Praça Getúlio Vargas',k:'Plaza con juegos',ll:[-27.5930932,-48.5466783],dist:'~500 m · 7 min a pie',h:'Abierta siempre',d:'Plaza con toboganes y hamacas para que Bautista se descargue un rato.'}}},
+  cambo:{hash:'camboriu',title:'Balneário Camboriú · miércoles 23/12',intro:'Los 6 lugares agendados del día, en orden, y los mejores lugares que no están en el plan. Distancias medidas desde la estación Barra Sul del teleférico, donde pasan casi todo el día.',
+    ref:[-27.0053054,-48.6036112],refLabel:null,from:null,scaleKm:1,keyPre:'visto-cb-',
+    legend:'Verde = agendado (en orden) · naranja = extra, no está en el plan · líneas punteadas = distancia desde Barra Sul · ✓ = visitado',distLabel:'Desde Barra Sul',
+    foot:'Precios y horarios de las webs oficiales y de Google Maps (diciembre 2026): pueden cambiar en temporada. Reales a $310. Los botones "Cómo llegar" arman el recorrido desde donde estés parado. Lo marcado como visitado queda guardado solo en este celular.',
+    plans:[
+      {t:'Agendado · el día en orden',when:'Mié 23/12 · salida 07:35 de Rita Maria, vuelta 21:45',ids:['rodo','uni','mata','lara','ocean','desfile']},
+      {t:'Extras a pie desde Barra Sul',when:'Gratis · entran si sobra un rato antes de la cena',ids:['molhe','pass']},
+      {t:'Extras más lejos (en Uber)',when:'No entran el 23 sin sacar algo del plan · quedan para otra visita',ids:['praca','roda','cristo','amores']}],
+    PL:{
+    rodo:{n:'Rodoviária de Balneário Camboriú',k:'Terminal de micros',ll:[-26.9945526,-48.6475563],at:'09:05 llegada · 21:45 vuelta',dist:'~6 km · Uber ~15 min',h:'Abierta las 24 h · micros Catarinense',d:'Acá llegan desde Florianópolis y de acá sale el micro de vuelta de las 21:45 (respaldo 22:20, el último). Ir con tiempo: después del desfile hay mucho tránsito.',m:'driving'},
+    uni:{n:'Parque Unipraias · Estación Barra Sul',k:'Teleférico · base',ll:[-27.0053054,-48.6036112],at:'09:30',dist:'Punto de referencia',h:'Todos los días 9:30–17:30 · venta y embarque hasta 1 h antes del cierre',d:'Teleférico que cruza el morro en dos tramos hasta la playa de Laranjeiras. Entradas: R$ 80 + R$ 80 + Bautista R$ 40 = R$ 200 ($62.000). Comprar online.',m:'driving'},
+    mata:{n:'Estación Mata Atlântica',k:'Teleférico · estación de la selva',ll:[-27.0004391,-48.5975492],at:'10:00',dist:'~800 m · teleférico ~10 min',h:'9:30–17:30',d:'La estación del medio, arriba del morro: miradores, senderos en la selva, juegos para chicos y la Casa do Chocolate. Opcional: el trineo Youhooo (R$ 40 c/u) y la tirolesa ZipRider.',m:'walking'},
+    lara:{n:'Estación y Praia de Laranjeiras',k:'Playa · almuerzo',ll:[-26.9983895,-48.5895862],at:'12:30',dist:'~1,6 km · teleférico ~20 min',h:'Último teleférico de vuelta: 16:30',d:'Playa más tranquila, del otro lado del morro, con restaurantes cerca de la arena. Almuerzo y playa; volver en el teleférico a las 15:15 para llegar al acuario.',m:'walking'},
+    ocean:{n:'Oceanic Aquarium',k:'Acuario · nuevo en el plan',ll:[-27.0055854,-48.6164154],at:'16:00',dist:'~1,4 km · 18 min a pie por la Av. Atlântica',h:'Lun a vie 9–18 h (entrada hasta las 17:00) · sáb, dom y feriados 9–19 h',d:'El acuario más grande del sur de Brasil: unas 170 especies, con tiburones, pingüinos, nutrias, yacarés, anacondas y carpinchos. Se recorre en 1 h a 1 h 30. Entrada: R$ 99,90 en boletería; online, con 1 día de anticipación, R$ 79,90 a 89,90 según la promo. Bautista paga entera (gratis solo hasta 4 años). Los 3: ~R$ 270 online ($83.700) o R$ 299,70 en boletería ($92.907). Rua 4000, 133, Barra Sul.',m:'walking'},
+    desfile:{n:'Desfile de Navidad · Av. Atlântica y Rua 4000',k:'Desfile gratis · lugar para verlo',ll:[-27.0046405,-48.6164093],at:'19:00 tomar lugar · 19:30 empieza',dist:'~1,4 km · 18 min a pie (a 100 m del acuario)',h:'Miércoles 23/12 a las 19:30 · el último del año',d:'Carrozas, Papá Noel y artistas por 7 km de la Avenida Atlântica, de Barra Sul a Barra Norte. Esta esquina queda cerca de la largada: lo ven pasar temprano y salen hacia la Rodoviária a las 20:45.',m:'walking'},
+    molhe:{n:'Molhe da Barra Sul',k:'Escollera · paseo y atardecer',ll:[-27.0031974,-48.6043367],dist:'~300 m · 4 min a pie',h:'Abierto siempre · gratis',d:'Escollera que entra al mar al lado del teleférico: vista de toda la playa con los edificios y los barcos que pasan. Buen lugar para la foto del atardecer. Hay viento: atentos con Bautista.',m:'walking'},
+    pass:{n:'Passarela da Barra',k:'Puente peatonal',ll:[-27.0071654,-48.6044145],dist:'~500 m · 7 min a pie',h:'Abierta las 24 h · gratis',d:'Puente peatonal sobre el río Camboriú, con lindas vistas al río y a los barcos. Del otro lado está el barrio de la Barra, más tranquilo.',m:'walking'},
+    praca:{n:'Praça Almirante Tamandaré',k:'Plaza central · decoración de Navidad',ll:[-26.987113,-48.6322615],dist:'~4 km · Uber ~12 min',h:'Abierta las 24 h · gratis',d:'Plaza sobre la playa central, en el medio de la Av. Atlântica. En diciembre tiene la decoración de Navidad. El desfile pasa por acá un rato después de largar.',m:'driving'},
+    roda:{n:'Roda Gigante FG Big Wheel',k:'Vuelta al mundo gigante',ll:[-26.9715838,-48.6311675],dist:'~5,5 km · Uber ~15 min',h:'9–21 h · los miércoles confirmar: Google no muestra horario ese día',d:'Una de las más grandes de Latinoamérica, con cabinas cerradas con aire acondicionado; la vuelta dura 15 a 20 minutos y de noche se ilumina. Precios de 2025: adulto R$ 59,90, de 6 a 12 años R$ 40: los 3, ~R$ 160 ($49.600).',m:'driving'},
+    cristo:{n:'Cristo Luz',k:'Mirador y monumento',ll:[-26.9854946,-48.6453705],dist:'~6 km · Uber ~15 min',h:'Lun a sáb 16–24 h · dom y feriados 10–24 h',d:'Cristo de 33 m en lo alto de un morro, con la mejor vista de la ciudad iluminada y un show de luces de colores de noche. Entrada paga (precio en cristoluz.com.br). Hay un micro gratis que sale de la Av. Brasil.',m:'driving'},
+    amores:{n:'Praia dos Amores',k:'Playa',ll:[-26.9558476,-48.635949],dist:'~7,5 km · Uber ~20 min',h:'Abierta siempre · gratis',d:'Playa al norte de la ciudad, más tranquila que la central y rodeada de verde. Buena para otro día de playa si vuelven a Camboriú.',m:'driving'}}}
+  };
+  for(const g of Object.values(GUIDES)){g.ORDER=g.plans.flatMap(p=>p.ids);g.NUM={};g.ORDER.forEach((id,i)=>g.NUM[id]=i+1);g.extra={};g.plans.forEach((p,pi)=>{if(/^Extras/.test(p.t))p.ids.forEach(id=>g.extra[id]=1);});}
+  const view=$('centro');
+  function map(g){
+    const ns='http://www.w3.org/2000/svg';const W=600,H=440,pad=34;const R=g.refLabel?17:15;
+    const pts=g.ORDER.map(id=>g.PL[id].ll).concat([g.ref]);
+    const la=pts.map(p=>p[0]),lo=pts.map(p=>p[1]);const mnLa=Math.min(...la),mxLa=Math.max(...la),mnLo=Math.min(...lo),mxLo=Math.max(...lo);
+    const kx=Math.cos(Math.abs(g.ref[0])*Math.PI/180);const sx=(W-2*pad)/((mxLo-mnLo)*kx),sy=(H-2*pad)/(mxLa-mnLa);const s=Math.min(sx,sy);
+    const ox=(W-2*pad-(mxLo-mnLo)*kx*s)/2,oy=(H-2*pad-(mxLa-mnLa)*s)/2;
+    const X=l=>pad+ox+(l-mnLo)*kx*s,Y=l=>pad+oy+(mxLa-l)*s;
+    const svg=document.createElementNS(ns,'svg');svg.setAttribute('viewBox','0 0 '+W+' '+H);svg.setAttribute('role','img');svg.setAttribute('aria-label','Mapa de los lugares');
+    const mk=(t,a)=>{const e=document.createElementNS(ns,t);for(const k in a)e.setAttribute(k,a[k]);svg.append(e);return e;};
+    mk('rect',{x:0,y:0,width:W,height:H,rx:14,fill:'var(--surface-2)'});
+    const sk=g.scaleKm/111*s;mk('line',{x1:W-pad-sk,y1:H-14,x2:W-pad,y2:H-14,stroke:'var(--muted)','stroke-width':3});
+    const t1=mk('text',{x:W-pad-sk/2,y:H-20,'text-anchor':'middle','font-size':12,fill:'var(--muted)'});t1.textContent=g.scaleKm<1?(g.scaleKm*1000)+' m':g.scaleKm+' km';
+    const t2=mk('text',{x:14,y:24,'font-size':13,'font-weight':700,fill:'var(--muted)'});t2.textContent='N ↑';
+    const rx=X(g.ref[1]),ry=Y(g.ref[0]);
+    for(const id of g.ORDER){mk('line',{x1:rx,y1:ry,x2:X(g.PL[id].ll[1]),y2:Y(g.PL[id].ll[0]),stroke:'var(--line)','stroke-width':1.5,'stroke-dasharray':'4 4'});}
+    /* separar los círculos que se pisan */
+    const P=g.ORDER.map(id=>({id,x0:X(g.PL[id].ll[1]),y0:Y(g.PL[id].ll[0])}));P.forEach(p=>{p.x=p.x0;p.y=p.y0;});
+    if(g.refLabel)P.push({id:null,x0:rx,y0:ry,x:rx,y:ry,fixed:1});
+    for(let it=0;it<80;it++){for(let i=0;i<P.length;i++)for(let j=i+1;j<P.length;j++){const a=P[i],b=P[j];let dx=b.x-a.x,dy=b.y-a.y;let d=Math.hypot(dx,dy);const min=2*R+3;if(d<min){if(d<0.01){dx=1;dy=0;d=1;}const push=(min-d)/2;const ux=dx/d,uy=dy/d;if(!a.fixed){a.x-=ux*push*(b.fixed?2:1);a.y-=uy*push*(b.fixed?2:1);}if(!b.fixed){b.x+=ux*push*(a.fixed?2:1);b.y+=uy*push*(a.fixed?2:1);}}}
+      P.forEach(p=>{p.x=Math.max(R+2,Math.min(W-R-2,p.x));p.y=Math.max(R+2,Math.min(H-R-2,p.y));});}
+    for(const p of P){if(!p.id)continue;if(Math.hypot(p.x-p.x0,p.y-p.y0)>2){mk('line',{x1:p.x0,y1:p.y0,x2:p.x,y2:p.y,stroke:'var(--muted)','stroke-width':1.5});mk('circle',{cx:p.x0,cy:p.y0,r:3.5,fill:'var(--ink)'});}}
+    for(const p of P){if(!p.id)continue;const id=p.id;const done=store.get(g.keyPre+id)==='1';
+      mk('circle',{cx:p.x,cy:p.y,r:R,fill:done?'var(--ok)':(g.extra[id]?'var(--coral)':'var(--sea)'),stroke:'var(--surface)','stroke-width':2});
+      const tx=mk('text',{x:p.x,y:p.y+5.5,'text-anchor':'middle','font-size':R>15?16:15,'font-weight':800,fill:'#fff'});tx.textContent=done?'✓':String(g.NUM[id]);}
+    if(g.refLabel){mk('rect',{x:rx-15,y:ry-15,width:30,height:30,rx:8,fill:'var(--coral)',stroke:'var(--surface)','stroke-width':2});
+      const th=mk('text',{x:rx,y:ry+5,'text-anchor':'middle','font-size':15,fill:'#fff'});th.textContent=g.refLabel;}
+    const box=el('div','cmap');box.append(svg);
+    const leg=el('p',null,g.legend);leg.style.cssText='margin:8px 4px 2px;font-size:12.5px;color:var(--muted)';box.append(leg);return box;}
+  let cur=null;
+  function build(){
+    const g=GUIDES[cur];view.replaceChildren();view.setAttribute('aria-label',g.title);
+    const done=g.ORDER.filter(id=>store.get(g.keyPre+id)==='1').length;
+    const h=el('div','chead');h.append(el('h2',null,g.title));h.append(el('p',null,g.intro));
+    const pr=el('div','prog');const bar=el('i');bar.style.width=(done/g.ORDER.length*100)+'%';pr.append(bar);
+    h.append(pr,el('p',null,done+' de '+g.ORDER.length+' lugares visitados'));view.append(h,map(g));
+    for(const p of g.plans){const s=el('section','plan');const ph=el('div','plan-h');ph.append(el('h3',null,p.t),el('span',null,p.when));s.append(ph);
+      for(const id of p.ids){const L=g.PL[id];const v=store.get(g.keyPre+id)==='1';const c=el('div','place'+(v?' done':''));
+        const t=el('div','pt');const tx=el('div');tx.append(el('b',null,L.n),el('small',null,L.k));t.append(el('span','pn'+(g.extra[id]?' x':''),String(g.NUM[id])),tx);
+        const dl=el('dl','pm');if(L.at)dl.append(el('dt',null,'Agendado'),el('dd',null,L.at));dl.append(el('dt',null,'Horario'),el('dd',null,L.h),el('dt',null,g.distLabel),el('dd',null,L.dist));
+        const a=el('div','pa');const go=el('a',null,'📍 Cómo llegar');
+        go.href='https://www.google.com/maps/dir/?api=1'+(g.from?'&origin='+g.from.join(','):'')+'&destination='+L.ll.join(',')+'&travelmode='+(L.m||'walking');go.target='_blank';go.rel='noopener';
+        const lab=el('label');const cb=el('input');cb.type='checkbox';cb.checked=v;cb.addEventListener('change',()=>{store.set(g.keyPre+id,cb.checked?'1':'0');build();});lab.append(cb,el('span',null,v?'Visitado':'Marcar visitado'));
+        a.append(go,lab);c.append(t,el('p','pd',L.d),dl,a);s.append(c);}
+      view.append(s);}
+    view.append(el('p','foot',g.foot));}
+  const DAYEL=['.strip-wrap','#day','.nav'].map(s=>document.querySelector(s));
+  const menuBtn=$('burger'),list=$('menuList');
+  function show(v){const c=!!GUIDES[v];view.hidden=!c;DAYEL.forEach(e=>{if(e)e.hidden=c;});
+    list.querySelectorAll('button').forEach(b=>b.setAttribute('aria-current',String(b.dataset.view===v)));
+    cur=c?v:null;
+    if(c){build();try{history.replaceState(null,'','#'+GUIDES[v].hash);}catch(e){}}else if(location.hash){try{history.replaceState(null,'','#');}catch(e){}}
+    window.scrollTo({top:0,behavior:'smooth'});}
+  menuBtn.addEventListener('click',e=>{e.stopPropagation();const o=list.hidden;list.hidden=!o;menuBtn.setAttribute('aria-expanded',String(o));});
+  list.addEventListener('click',e=>{const b=e.target.closest('button');if(!b)return;list.hidden=true;menuBtn.setAttribute('aria-expanded','false');show(b.dataset.view);});
+  document.addEventListener('click',e=>{if(!list.hidden&&!e.target.closest('.menu')){list.hidden=true;menuBtn.setAttribute('aria-expanded','false');}});
+  const hv=Object.keys(GUIDES).find(k=>'#'+GUIDES[k].hash===location.hash);if(hv)show(hv);
+})();
+</script>
+
+</body></html>
