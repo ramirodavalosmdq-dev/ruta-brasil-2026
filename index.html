@@ -159,7 +159,7 @@ a{color:inherit}
         <div class="menu-list" id="menuList" hidden>
           <button type="button" data-view="dias">🗓️ Itinerario día por día</button>
           <button type="button" data-view="centro">🌅 Tardes en el centro de Floripa</button>
-          <button type="button" data-view="cambo">🎢 Balneário Camboriú (23/12)</button>
+          <button type="button" data-view="cambo">🎢 Balneário Camboriú (no agendado)</button>
         </div></div></div>
   </header>
 
@@ -223,13 +223,13 @@ a{color:inherit}
      key:["Si llueve hoy, el paseo de Navidad del centro pasa a la primera noche despejada: 26, 27 o 28/12 (el 24 y el 25 el Mercado Público cierra temprano o no abre)","Solo mochila de hasta 10 kg por persona (43 × 32 × 22 cm)","Comprar agua y desayuno liviano en el súper para la semana"],
      bring:["DNI de los 3","Pases de embarque","Autorización de viaje","Protector solar"],
      cost:{brl:70,ars:40000,note:"Uber aeropuerto → hotel + Uber de vuelta del centro + comida en Ezeiza"}},
-    {id:"d23",date:"2026-12-23",city:"Balneário Camboriú",title:"Unipraias + Acuario + Desfile de Navidad",lead:"Teleférico y playa de día, el Oceanic Aquarium a la tarde y, a la noche, el último desfile de Navidad del año (gratis). Día largo: vuelta ~23:35.",tag:"Día completo",
-     tl:[["07:10","Uber a la Rodoviária Rita Maria (~6 min; a pie son 25 min)"],["07:35","Micro Catarinense a Balneário Camboriú (~1 h 30)"],["09:05","Llegada. Uber a la estación Barra Sul (~15 min)"],["09:30","Teleférico: miradores y senderos en la estación Mata Atlântica. Youhooo opcional"],["12:30","Bajar en Laranjeiras: almuerzo y playa"],["15:15","Teleférico de vuelta a Barra Sul (el último sale 16:30)"],["15:45","Caminar por la Av. Atlântica hasta el Oceanic Aquarium (~18 min)"],["16:00","🐧 Oceanic Aquarium: tiburones, pingüinos, nutrias y yacarés (~1 h 30). Se entra hasta las 17:00"],["17:30","Descanso en la playa de Barra Sul"],["18:15","Cena temprana sobre la Avenida Atlântica"],["19:00","Tomar lugar en la Av. Atlântica y Rua 4000 (a 100 m del acuario)"],["19:30","🎄 Desfile de Navidad: carrozas, Papá Noel y artistas. Gratis. Sale de Barra Sul"],["20:45","Uber a la Rodoviária de BC (~15 min, puede haber tránsito)"],["21:45","Micro Catarinense de vuelta (respaldo: 22:20, el último)"],["23:35","Llegada a Rita Maria; Uber al hotel por ser tarde"]],
-     routes:[r("Hotel → Rodoviária Rita Maria",P.hotel,P.rita,"driving"),r("Micro Florianópolis → Camboriú",P.rita,P.rodoBC,"bus"),r("Uber Rodoviária BC → Unipraias",P.rodoBC,P.uni,"driving"),r("Unipraias → Oceanic Aquarium",P.uni,P.ocean,"walking"),r("Uber desfile (Barra Sul) → Rodoviária BC",P.desfile,P.rodoBC,"driving"),r("Micro Camboriú → Florianópolis",P.rodoBC,P.rita,"bus"),r("Rodoviária Rita Maria → hotel",P.rita,P.hotel,"driving")],
-     key:["Desfile de Navidad: miércoles 23/12 a las 19:30, el último del año. Recorre 7 km de la Avenida Atlântica, de Barra Sul a Barra Norte. Gratis","Comprar ya el micro de vuelta de las 21:45 (~R$ 65 c/u): de noche hay pocos y el de 22:20 es el último","Comprar online el teleférico (R$ 80 + R$ 80 + Bautista R$ 40) y el micro de ida y vuelta","Oceanic Aquarium: comprar online el día anterior (R$ 79,90 a 89,90 c/u según la promo; en boletería R$ 99,90). Bautista paga entera. Los 3: ~R$ 270 ($83.700). Cierra a las 18:00 y se entra hasta las 17:00","Bautista paga infantil: llevar su DNI","Comprar la comida de Nochebuena a la vuelta: el 24 cierran temprano"],
-     pend:["Comprar entradas de Unipraias, del Oceanic Aquarium y el micro del 23"],
-     bring:["Entradas impresas o en el celular","Malla y toalla","Agua y fruta","Gorro y protector"],
-     cost:{brl:798,note:"Micro + teleférico + acuario + Uber. Youhooo: +R$ 120"}},
+    {id:"d23",date:"2026-12-23",city:"Florianópolis",title:"Compras en el centro y Praia da Daniela",lead:"Cambio de plan: sin Camboriú. Compras en el centro a la mañana y tarde de playa en la Daniela, la más calma del norte.",
+     tl:[["09:30","Desayuno en el hotel"],["10:45","Centro: compras (Havaianas, ropa, sombrilla). A ~20 min a pie o Uber ~6 min"],["13:00","Almuerzo en el centro (Mercado Público o prato feito)"],["14:00","Uber a la Praia da Daniela (~40 min)"],["14:45","Playa: agua muy calma y poco profunda, ideal para Bautista"],["19:30","Atardecer sobre la bahía (la Daniela mira al oeste)"],["20:15","Uber al hotel. Comprar la comida de Nochebuena en el camino o mañana temprano"]],
+     routes:[r("Hotel → Mercado Público",P.hotel,P.mercado,"walking"),r("Centro → Praia da Daniela",P.mercado,P.daniela,"driving"),r("Daniela → hotel",P.daniela,P.hotel,"driving")],
+     key:["Balneário Camboriú quedó afuera del viaje (decidido el 23/12)","La Daniela estaba apta para bañarse en el último informe del IMA (18/12)","Llevar sombrilla: hay poca sombra","Mañana 24 los comercios cierran temprano: Nochebuena"],
+     pend:[],
+     bring:["Malla y toalla","Agua y fruta","Protector","Abrigo liviano para el atardecer"],
+     cost:{brl:130,note:"Uber al centro y a la Daniela, ida y vuelta (estimado)"}},
     {id:"d24",date:"2026-12-24",city:"Florianópolis",title:"Ilha do Campeche",lead:"El \"Caribe catarinense\": barco desde Armação y día en la isla. Nochebuena a la noche.",tag:"Nochebuena",
      tl:[["07:30","Uber a la Praia da Armação (~40 min)"],["08:30","Barco a la isla (30 min)"],["09:00","Isla: playa turquesa, senderos y snorkel"],["16:00","Barco de vuelta"],["17:00","Uber al hotel"],["20:00","Cena de Nochebuena con lo comprado el 23"]],
      routes:[r("Hotel → Armação",P.hotel,P.armacao,"driving"),r("Armação → hotel",P.armacao,P.hotel,"driving")],
